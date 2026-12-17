@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ሰላም ሱቅ</title>
+<meta name="claude:search" content="በአማርኛ የተዘጋጀ የሱቅ ናሙና ድረ-ገጽ። ደንበኛ ዕቃዎችን ከነዋጋቸው አይቶ፣ መርጦ ጠቅላላ ዋጋውን ያውቃል። Amharic sample shop website with a simple order list.">
+<style>
+:root{--bg:#f3f8f5;--card:#fff;--ink:#14241d;--main:#0b6b4a;--on:#fff;--sun:#f2b705;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a16;--card:#1a2a23;--ink:#e8f1ec;--main:#4cc596;--on:#08130f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101a16;--card:#1a2a23;--ink:#e8f1ec;--main:#4cc596;--on:#08130f;color-scheme:dark}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans Ethiopic',sans-serif}
+header{background:var(--main);color:var(--on);padding:32px 20px;border-bottom:8px solid var(--sun)}
+h1{margin:0;font-size:2.4rem}
+header p{margin:4px 0 0}
+main{max-width:520px;margin:auto;padding:16px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);padding:14px;margin-bottom:10px;border-radius:10px}
+.item b{display:block}
+button{font:inherit;border:0;border-radius:8px;padding:8px 16px;background:var(--main);color:var(--on)}
+#total{font-size:1.6rem;font-weight:700;background:var(--sun);color:#14241d;padding:12px 16px;border-radius:10px;text-align:center}
+</style>
+</head>
+<body>
+<header><h1>ሰላም ሱቅ</h1><p>የዕለት ዕቃዎች በሰፈርዎ። ከጠዋቱ 1 እስከ ማታ 3 ሰዓት ክፍት ነን።</p></header>
+<main>
+<h2>ዕቃዎች</h2>
+<div id="list"></div>
+<h2>የእርስዎ ትዕዛዝ</h2>
+<div id="order">ገና ምንም አልመረጡም።</div>
+<p id="total">ጠቅላላ፦ 0 ብር</p>
+<button id="clear">ዝርዝሩን አጽዳ</button>
+<h2>ለማዘዝ</h2>
+<p>ዕቃ ከመረጡ በኋላ ይደውሉ፦ 09XX XXX XXX<br>አድራሻ፦ (የሱቁ አድራሻ እዚህ ይገባል)</p>
+<p><small>ይህ ናሙና ነው፤ ስምና ዋጋዎቹ ምሳሌዎች ናቸው።</small></p>
+</main>
+<script>
+const items=[["ቡና (1 ኪሎ)",900],["ስኳር (1 ኪሎ)",170],["ዘይት (1 ሊትር)",350],["ሳሙና",60]];
+let sum=0;
+const qty={};
+const show=()=>{
+  document.getElementById('total').textContent='ጠቅላላ፦ '+sum+' ብር';
+  const lines=items.filter(([n])=>qty[n]).map(([n,p])=>`<div>${n} × ${qty[n]} = ${p*qty[n]} ብር</div>`);
+  document.getElementById('order').innerHTML=lines.join('')||'ገና ምንም አልመረጡም።';
+};
+for(const [name,price] of items){
+  const row=document.createElement('div');row.className='item';
+  row.innerHTML=`<span><b>${name}</b>${price} ብር</span><button>ጨምር</button>`;
+  row.querySelector('button').onclick=()=>{sum+=price;qty[name]=(qty[name]||0)+1;show()};
+  document.getElementById('list').append(row);
+}
+document.getElementById('clear').onclick=()=>{sum=0;for(const k in qty)delete qty[k];show()};
+</script>
+</body>
+</html>
