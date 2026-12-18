@@ -1,56 +1,89 @@
 <!DOCTYPE html>
-<html lang="am">
-<head>
+<html lang="am"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b8a5a">
 <title>ሰላም ሱቅ</title>
-<meta name="claude:search" content="በአማርኛ የተዘጋጀ የሱቅ ናሙና ድረ-ገጽ። ደንበኛ ዕቃዎችን ከነዋጋቸው አይቶ፣ መርጦ ጠቅላላ ዋጋውን ያውቃል። Amharic sample shop website with a simple order list.">
 <style>
-:root{--bg:#f3f8f5;--card:#fff;--ink:#14241d;--main:#0b6b4a;--on:#fff;--sun:#f2b705;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a16;--card:#1a2a23;--ink:#e8f1ec;--main:#4cc596;--on:#08130f;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#101a16;--card:#1a2a23;--ink:#e8f1ec;--main:#4cc596;--on:#08130f;color-scheme:dark}
-:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-*{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans Ethiopic',sans-serif}
-header{background:var(--main);color:var(--on);padding:32px 20px;border-bottom:8px solid var(--sun)}
-h1{margin:0;font-size:2.4rem}
-header p{margin:4px 0 0}
-main{max-width:520px;margin:auto;padding:16px}
-.item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);padding:14px;margin-bottom:10px;border-radius:10px}
-.item b{display:block}
-button{font:inherit;border:0;border-radius:8px;padding:8px 16px;background:var(--main);color:var(--on)}
-#total{font-size:1.6rem;font-weight:700;background:var(--sun);color:#14241d;padding:12px 16px;border-radius:10px;text-align:center}
-</style>
-</head>
-<body>
-<header><h1>ሰላም ሱቅ</h1><p>የዕለት ዕቃዎች በሰፈርዎ። ከጠዋቱ 1 እስከ ማታ 3 ሰዓት ክፍት ነን።</p></header>
-<main>
-<h2>ዕቃዎች</h2>
-<div id="list"></div>
-<h2>የእርስዎ ትዕዛዝ</h2>
-<div id="order">ገና ምንም አልመረጡም።</div>
-<p id="total">ጠቅላላ፦ 0 ብር</p>
-<button id="clear">ዝርዝሩን አጽዳ</button>
-<h2>ለማዘዝ</h2>
-<p>ዕቃ ከመረጡ በኋላ ይደውሉ፦ 09XX XXX XXX<br>አድራሻ፦ (የሱቁ አድራሻ እዚህ ይገባል)</p>
-<p><small>ይህ ናሙና ነው፤ ስምና ዋጋዎቹ ምሳሌዎች ናቸው።</small></p>
-</main>
+body{font-family:sans-serif;margin:0;background:#f4f4f4;padding-bottom:90px}
+header{background:#1b8a5a;color:#fff;padding:14px;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+button{font-size:16px;padding:8px 12px;border:0;border-radius:6px;background:#1b8a5a;color:#fff}
+button.g{background:#888}button.r{background:#c0392b}
+.item{background:#fff;margin:8px;padding:10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.q{display:flex;gap:8px;align-items:center}
+input{font-size:16px;padding:6px;margin:3px;box-sizing:border-box}
+#bar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px;border-top:1px solid #ccc;display:flex;justify-content:space-between;align-items:center}
+.box{background:#fff;margin:8px;padding:10px;border-radius:8px}
+</style></head><body>
+<header><span>🛒 ሰላም ሱቅ</span><button class="g" id="mode" onclick="toggleAdmin()">ባለሱቅ</button></header>
+<div id="app"></div>
+<div id="bar"><b id="total"></b><button id="send" onclick="sendOrder()">አዝዝ</button></div>
 <script>
-const items=[["ቡና (1 ኪሎ)",900],["ስኳር (1 ኪሎ)",170],["ዘይት (1 ሊትር)",350],["ሳሙና",60]];
-let sum=0;
-const qty={};
-const show=()=>{
-  document.getElementById('total').textContent='ጠቅላላ፦ '+sum+' ብር';
-  const lines=items.filter(([n])=>qty[n]).map(([n,p])=>`<div>${n} × ${qty[n]} = ${p*qty[n]} ብር</div>`);
-  document.getElementById('order').innerHTML=lines.join('')||'ገና ምንም አልመረጡም።';
-};
-for(const [name,price] of items){
-  const row=document.createElement('div');row.className='item';
-  row.innerHTML=`<span><b>${name}</b>${price} ብር</span><button>ጨምር</button>`;
-  row.querySelector('button').onclick=()=>{sum+=price;qty[name]=(qty[name]||0)+1;show()};
-  document.getElementById('list').append(row);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let products=load('suq_products',[
+ {name:'ሩዝ (1ኪሎ)',price:80,on:true},
+ {name:'ዘይት (1ሊትር)',price:200,on:true},
+ {name:'ስኳር (1ኪሎ)',price:90,on:true}]);
+let cfg=load('suq_cfg',{owner:'',pin:'1234'});
+let qty={},admin=false;
+
+function chg(i,d){qty[i]=Math.max(0,(qty[i]||0)+d);render()}
+function calc(){let t=0;products.forEach((p,i)=>{if(p.on)t+=(qty[i]||0)*p.price});return t}
+
+function render(){
+ let h='';
+ if(!admin){
+  products.forEach((p,i)=>{if(!p.on)return;
+   h+=`<div class="item"><div>${esc(p.name)}<br><b>${p.price} ብር</b></div>
+   <div class="q"><button onclick="chg(${i},-1)">−</button><span>${qty[i]||0}</span><button onclick="chg(${i},1)">+</button></div></div>`});
+  if(!h)h='<div class="box">ዛሬ የሚሸጥ ዕቃ አልተመዘገበም።</div>';
+  $('total').textContent='ጠቅላላ: '+calc()+' ብር';
+  $('bar').style.display='flex';$('mode').textContent='ባለሱቅ';
+ }else{
+  h+=`<div class="box"><b>አዲስ ዕቃ</b><br>
+   <input id="nn" placeholder="ስም" style="width:55%"><input id="np" type="number" placeholder="ዋጋ" style="width:30%">
+   <button onclick="addItem()">ጨምር</button></div>`;
+  products.forEach((p,i)=>{
+   h+=`<div class="box"><input value="${esc(p.name)}" onchange="setName(${i},this.value)" style="width:100%">
+   <input type="number" value="${p.price}" onchange="setPrice(${i},this.value)" style="width:30%"> ብር
+   <button class="${p.on?'':'g'}" onclick="flip(${i})">${p.on?'አለ ✔':'የለም ✖'}</button>
+   <button class="r" onclick="del(${i})">ሰርዝ</button></div>`});
+  h+=`<div class="box"><b>ቅንብር</b><br>
+   የባለሱቁ ስልክ:<br><input id="ow" type="tel" value="${esc(cfg.owner)}" placeholder="09XXXXXXXX" onchange="setOwner(this.value)"><br>
+   የይለፍ ቃል:<br><input id="pn" value="${esc(cfg.pin)}" onchange="setPin(this.value)"></div>`;
+  $('bar').style.display='none';$('mode').textContent='ውጣ';
+ }
+ $('app').innerHTML=h;
 }
-document.getElementById('clear').onclick=()=>{sum=0;for(const k in qty)delete qty[k];show()};
-</script>
-</body>
-</html>
+function toggleAdmin(){
+ if(admin){admin=false;render();return}
+ const p=prompt('የይለፍ ቃል');
+ if(p===cfg.pin){admin=true;render()}else if(p!==null)alert('ልክ አይደለም');
+}
+function persist(){save('suq_products',products)}
+function addItem(){
+ const n=$('nn').value.trim(),p=Number($('np').value);
+ if(!n||!(p>=0)||$('np').value==='')return alert('ስም እና ዋጋ ያስገቡ');
+ products.push({name:n,price:p,on:true});persist();render();
+}
+function setName(i,v){products[i].name=v.trim()||products[i].name;persist();render()}
+function setPrice(i,v){products[i].price=Number(v)||0;persist()}
+function flip(i){products[i].on=!products[i].on;persist();render()}
+function del(i){if(confirm('ይሰረዝ?')){products.splice(i,1);qty={};persist();render()}}
+function setOwner(v){cfg.owner=v.trim();save('suq_cfg',cfg)}
+function setPin(v){if(v.trim()){cfg.pin=v.trim();save('suq_cfg',cfg)}}
+
+function sendOrder(){
+ let text='አዲስ ትዕዛዝ:\n',any=false;
+ products.forEach((p,i)=>{if(p.on&&qty[i]>0){any=true;text+=`${p.name} x${qty[i]} = ${p.price*qty[i]} ብር\n`}});
+ if(!any)return alert('ምንም አልመረጡም');
+ if(!cfg.owner)return alert('የባለሱቁ ስልክ ቁጥር አልተቀመጠም');
+ text+='ጠቅላላ: '+calc()+' ብር';
+ qty={};render();
+ location.href='sms:'+cfg.owner+'?body='+encodeURIComponent(text);
+}
+render();
+</script></body></html>
